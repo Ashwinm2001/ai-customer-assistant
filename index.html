@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AURA - AI Customer Support Assistant with ticket management and multilingual support.">
+    <title>AURA | AI Customer Support Assistant</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Embedded CSS Stylesheet -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            /* Brand Colors */
+            --blue-primary: #1e40af;
+            --blue-medium: #3b82f6;
+            --blue-light: #eff6ff;
+            --orange-primary: #ea580c;
+            --orange-medium: #f97316;
+            --orange-light: #fff7ed;
+            
+            /* Gradients */
+            --blue-gradient: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            --orange-gradient: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+            --mix-gradient: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+            --glass-blue-grad: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(30, 64, 175, 0.05) 100%);
+            --glass-orange-grad: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(234, 88, 12, 0.05) 100%);
+
+            /* Semantic Colors */
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --info: #06b6d4;
+            
+            /* Fonts */
+            --font-sans: 'Inter', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+            
+            /* Theme Variables - Default Dark Mode (Premium feel) */
+            --bg-main: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-input: rgba(31, 41, 55, 0.6);
+            --bg-hover: rgba(55, 65, 81, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-inverse: #0f172a;
+            --glass-blur: blur(16px);
+            --shadow-main: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --shadow-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 24px;
+            --border-radius-xl: 32px;
+        }
+
+        /* Light Theme Overrides */
+        [data-theme="light"] {
+            --bg-main: #f4f6fa;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-input: rgba(241, 245, 249, 0.9);
+            --bg-hover: rgba(226, 232, 240, 0.8);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-hover: rgba(0, 0, 0, 0.15);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-inverse: #f8fafc;
+            --shadow-main: 0 10px 30px -10px rgba(31, 38, 135, 0.07);
+            --shadow-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+        }
+
+        /* Reset & Scrollbar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-sans);
+            transition: background-color var(--transition-normal), border-color var(--transition-normal);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: var(--border-radius-sm);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Background Blobs */
+        .bg-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--blue-medium);
+            top: -100px;
+            right: -100px;
+            animation-duration: 25s;
+        }
+
+        .blob-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--orange-medium);
+            bottom: -50px;
+            left: -100px;
+            animation-duration: 20s;
+        }
+
+        .blob-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--info);
+            top: 50%;
+            left: 30%;
+            opacity: 0.08;
+            animation-duration: 30s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 30px) scale(1.1); }
+            100% { transform: translate(-30px, -20px) scale(0.9); }
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-main), var(--shadow-inset);
+            border-radius: var(--border-radius-md);
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            padding: 16px;
+            gap: 16px;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding-left: 8px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--mix-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+
+        .logo-text {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: var(--mix-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--border-radius-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 1px solid transparent;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main);
+            background: var(--bg-hover);
+            border-color: var(--border-color);
+        }
+
+        .nav-item.active {
+            background: var(--glass-blue-grad);
+            border-left: 4px solid var(--blue-medium);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--blue-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .username {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Main Dashboard Panel */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        /* Top Header Bar */
+        .top-header {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .page-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle, .lang-select-container {
+            cursor: pointer;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: var(--border-radius-sm);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .theme-toggle:hover, .lang-select-container:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-hover);
+        }
+
+        .lang-select-container select {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .lang-select-container select option {
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        /* View Panels */
+        .view-panel {
+            display: none;
+            flex-grow: 1;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 8px;
+            gap: 20px;
+        }
+
+        .view-panel.active {
+            display: flex;
+        }
+
+        /* Dashboard View styling */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 100%;
+            left: 0;
+            top: 0;
+        }
+
+        .stat-card.blue::after { background: var(--blue-medium); }
+        .stat-card.orange::after { background: var(--orange-medium); }
+        .stat-card.success::after { background: var(--success); }
+        .stat-card.purple::after { background: var(--info); }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-card.blue .stat-icon { background: rgba(59, 130, 246, 0.15); color: var(--blue-medium); }
+        .stat-card.orange .stat-icon { background: rgba(249, 115, 22, 0.15); color: var(--orange-medium); }
+        .stat-card.success .stat-icon { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .stat-card.purple .stat-icon { background: rgba(6, 182, 212, 0.15); color: var(--info); }
+
+        /* Charts Layout */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chart-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-container {
+            flex-grow: 1;
+            min-height: 220px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-top: 10px;
+        }
+
+        /* Custom Visual CSS SVG Charts */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 180px;
+            width: 100%;
+            padding-top: 20px;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+            gap: 8px;
+        }
+
+        .bar {
+            width: 32px;
+            background: var(--blue-gradient);
+            border-radius: 6px 6px 0 0;
+            min-height: 5px;
+            position: relative;
+            animation: growBar 1s ease-out forwards;
+            transform-origin: bottom;
+        }
+
+        .bar-wrapper:nth-child(even) .bar {
+            background: var(--orange-gradient);
+        }
+
+        .bar:hover::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-main);
+            color: var(--text-inverse);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .bar-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        @keyframes growBar {
+            from { transform: scaleY(0); }
+            to { transform: scaleY(1); }
+        }
+
+        /* Pie Chart Graphic style */
+        .donut-chart-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 180px;
+        }
+
+        .donut-svg {
+            transform: rotate(-90deg);
+        }
+
+        .donut-segment {
+            fill: none;
+            stroke-width: 10;
+        }
+
+        .donut-center {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .donut-center-num {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        .donut-center-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Chatbot View styling */
+        .chatbot-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            height: calc(100vh - 120px);
+            overflow: hidden;
+        }
+
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-agent-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .agent-status-indicator {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .agent-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+            gap: 4px;
+        }
+
+        .message-wrapper.bot {
+            align-self: flex-start;
+        }
+
+        .message-wrapper.user {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 12px 18px;
+            border-radius: var(--border-radius-md);
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .message-wrapper.bot .message-bubble {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-wrapper.user .message-bubble {
+            background: var(--blue-gradient);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        .message-wrapper.user .message-meta {
+            text-align: right;
+        }
+
+        /* Typing Indicator Animation */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: .2s; }
+        .typing-dot:nth-child(3) { animation-delay: .4s; }
+
+        @keyframes blink {
+            0% { opacity: .2; }
+            20% { opacity: 1; }
+            100% { opacity: .2; }
+        }
+
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quick-replies {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-chip {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quick-chip:hover {
+            border-color: var(--blue-medium);
+            color: var(--blue-medium);
+            background: var(--bg-hover);
+        }
+
+        .input-box-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border var(--transition-fast);
+        }
+
+        .chat-input:focus {
+            border-color: var(--blue-medium);
+        }
+
+        .chat-action-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all var(--transition-fast);
+        }
+
+        .chat-voice-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .chat-voice-btn:hover {
+            color: var(--orange-medium);
+            border-color: var(--orange-medium);
+        }
+
+        .chat-voice-btn.active {
+            background: var(--orange-gradient);
+            color: white;
+            animation: pulseOrange 1.5s infinite;
+        }
+
+        @keyframes pulseOrange {
+            0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+        }
+
+        .chat-send-btn {
+            background: var(--blue-gradient);
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Ticket Manager View styling */
+        .ticket-manager-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-filter-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--blue-medium);
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .create-ticket-btn {
+            padding: 10px 20px;
+            background: var(--orange-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+        }
+
+        .create-ticket-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.3);
+        }
+
+        /* Ticket Table */
+        .ticket-list-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .ticket-table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .ticket-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .ticket-table th, .ticket-table td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ticket-table th {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .ticket-table tbody tr {
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .ticket-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .ticket-id {
+            font-weight: 700;
+            color: var(--blue-medium);
+        }
+
+        .ticket-subject {
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-badge.open {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+        .status-badge.open::before { background: var(--danger); }
+
+        .status-badge.in-progress {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+        .status-badge.in-progress::before { background: var(--warning); }
+
+        .status-badge.resolved {
+            background: var(--success-light);
+            color: var(--success);
+        }
+        .status-badge.resolved::before { background: var(--success); }
+
+        /* Knowledge Base styling */
+        .kb-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .kb-card {
+            padding: 24px;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            border: 1px solid var(--border-color);
+        }
+
+        .kb-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--orange-medium);
+            box-shadow: 0 10px 20px rgba(249, 115, 22, 0.05);
+        }
+
+        .kb-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--glass-orange-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--orange-medium);
+            margin-bottom: 16px;
+        }
+
+        .kb-card:nth-child(even) .kb-icon {
+            background: var(--glass-blue-grad);
+            color: var(--blue-medium);
+        }
+
+        .kb-title {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .kb-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-normal);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 550px;
+            padding: 32px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform var(--transition-normal);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 12px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--blue-medium);
+        }
+
+        .form-textarea {
+            resize: none;
+            height: 120px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background: var(--blue-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Ticket Chat Detail View modal style overrides */
+        .ticket-chat-layout {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 20px;
+            height: 480px;
+        }
+
+        .ticket-chat-history {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-input);
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ticket-meta-info {
+            border-left: 1px solid var(--border-color);
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Settings view styling */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .settings-card {
+            padding: 24px;
+        }
+
+        .settings-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* Custom switch */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .switch-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .switch-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .switch-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-input);
+            transition: .4s;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--orange-medium);
+            border-color: var(--orange-medium);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Responsive & Mobile Drawer Toggle */
+        .mobile-nav-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 0;
+                gap: 0;
+            }
+            
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                width: 280px;
+                transition: left 0.3s ease;
+                background: var(--bg-main);
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-nav-toggle {
+                display: block;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animated Blobs -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel" id="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="logo-text">AURA Support</div>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li>
+                        <div class="nav-item active" data-target="dashboard" id="nav-dashboard">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span data-i18n="nav_dashboard">Dashboard</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" data-target="chat" id="nav-chat">
+                            <i class="fa-solid fa-comments"></i>
+                            <span data-i18n="nav_chat">AI Copilot</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" data-target="tickets" id="nav-tickets">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span data-i18n="nav_tickets">Ticket Manager</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" data-target="kb" id="nav-kb">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span data-i18n="nav_kb">Knowledge Base</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="nav-item" data-target="settings" id="nav-settings">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span data-i18n="nav_settings">System Settings</span>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">JD</div>
+                    <div class="user-info">
+                        <div class="username">John Doe</div>
+                        <div class="user-role" style="font-size: 0.7rem; color: var(--text-muted);" data-i18n="user_role">Support Lead</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header glass-panel">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="mobile-nav-toggle" id="sidebar-toggle" style="background:none; border:none;">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="page-header-title" data-i18n="dashboard_title">Dashboard Analytics</h1>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Language Selection -->
+                    <div class="lang-select-container">
+                        <i class="fa-solid fa-globe"></i>
+                        <select id="lang-selector">
+                            <option value="en">English (US)</option>
+                            <option value="es">Español (ES)</option>
+                            <option value="fr">Français (FR)</option>
+                            <option value="de">Deutsch (DE)</option>
+                            <option value="ja">日本語 (JP)</option>
+                        </select>
+                    </div>
+
+                    <!-- Light/Dark Mode Switcher -->
+                    <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section class="view-panel active" id="view-dashboard">
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel blue">
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="stat_active_tickets">Active Tickets</span>
+                            <span class="stat-value" id="stat-active-count">12</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel orange">
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="stat_chats_today">Chats Today</span>
+                            <span class="stat-value" id="stat-chats-count">148</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel success">
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="stat_resolution_rate">AI Resolution</span>
+                            <span class="stat-value" id="stat-resolution-rate">84.2%</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel purple">
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="stat_avg_response">Avg Response</span>
+                            <span class="stat-value">1.4s</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <!-- Column Chart -->
+                    <div class="chart-card glass-panel">
+                        <div class="chart-title">
+                            <span data-i18n="chart_weekly_trends">Weekly Ticket Distribution</span>
+                            <i class="fa-solid fa-ellipsis-vertical" style="color: var(--text-muted); cursor: pointer;"></i>
+                        </div>
+                        <div class="bar-chart" id="bar-chart-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Pie Chart / Category breakdown -->
+                    <div class="chart-card glass-panel">
+                        <div class="chart-title">
+                            <span data-i18n="chart_query_categories">Top Query Categories</span>
+                        </div>
+                        <div class="donut-chart-wrapper">
+                            <svg class="donut-svg" width="140" height="140" viewBox="0 0 42 42">
+                                <circle class="donut-ring" cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--border-color)" stroke-width="3"></circle>
+                                
+                                <!-- Segment 1: Refund/Billing (40%) - blue -->
+                                <circle class="donut-segment" cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--blue-medium)" stroke-width="4.2" stroke-dasharray="40 60" stroke-dashoffset="100"></circle>
+                                
+                                <!-- Segment 2: Shipping/Delivery (35%) - orange -->
+                                <circle class="donut-segment" cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--orange-medium)" stroke-width="4.2" stroke-dasharray="35 65" stroke-dashoffset="60"></circle>
+                                
+                                <!-- Segment 3: Technical/Account (25%) - teal/info -->
+                                <circle class="donut-segment" cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--info)" stroke-width="4.2" stroke-dasharray="25 75" stroke-dashoffset="25"></circle>
+                            </svg>
+                            <div class="donut-center">
+                                <span class="donut-center-num">3</span>
+                                <span class="donut-center-lbl" data-i18n="donut_lbl_types">Types</span>
+                            </div>
+                        </div>
+                        <div class="donut-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--blue-medium);"></div>
+                                <span data-i18n="legend_billing">Refunds & Billing (40%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--orange-medium);"></div>
+                                <span data-i18n="legend_shipping">Shipping & Orders (35%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: var(--info);"></div>
+                                <span data-i18n="legend_tech">Account & Tech Support (25%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Tickets / Activity logs -->
+                <div class="chart-card glass-panel">
+                    <div class="chart-title">
+                        <span data-i18n="activity_log">Recent Live Operations</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;" id="dashboard-activity-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chatbot/Copilot View -->
+            <section class="view-panel" id="view-chat">
+                <div class="chatbot-container glass-panel">
+                    <div class="chat-panel">
+                        <div class="chat-header">
+                            <div class="chat-agent-info">
+                                <div class="avatar" style="background: var(--orange-gradient); position: relative;">
+                                    <i class="fa-solid fa-robot" style="font-size: 0.95rem;"></i>
+                                </div>
+                                <div>
+                                    <div class="agent-name">AURA Copilot</div>
+                                    <div class="agent-subtitle" data-i18n="agent_subtitle">AI Virtual Assistant</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="agent-status-indicator"></div>
+                                <span style="font-size: 0.8rem; font-weight: 500;" data-i18n="agent_online">Active 24/7</span>
+                            </div>
+                        </div>
+
+                        <!-- Messages feed -->
+                        <div class="chat-history" id="chat-history-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Input box & Quick-replies -->
+                        <div class="chat-input-area">
+                            <div class="quick-replies" id="quick-replies-container">
+                                <!-- Chips inserted by JS -->
+                            </div>
+                            <div class="input-box-row">
+                                <button class="chat-action-btn chat-voice-btn" id="voice-input-btn" title="Simulate Voice Input">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+                                <input type="text" class="chat-input" id="chat-input-field" placeholder="Ask AURA something... (e.g. Return refund policy, order status)">
+                                <button class="chat-action-btn chat-send-btn" id="send-chat-btn">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ticket Manager View -->
+            <section class="view-panel" id="view-tickets">
+                <div class="ticket-manager-header">
+                    <div class="search-filter-row">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" class="search-input" id="ticket-search-input" placeholder="Search tickets by ID, name or subject...">
+                        </div>
+                        <select class="filter-select" id="ticket-status-filter">
+                            <option value="all" data-i18n="filter_all">All Statuses</option>
+                            <option value="open" data-i18n="filter_open">Open</option>
+                            <option value="in-progress" data-i18n="filter_progress">In Progress</option>
+                            <option value="resolved" data-i18n="filter_resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <button class="create-ticket-btn" id="open-create-ticket-modal">
+                        <i class="fa-solid fa-plus"></i>
+                        <span data-i18n="btn_create_ticket">Create Ticket</span>
+                    </button>
+                </div>
+
+                <!-- Tickets Table card -->
+                <div class="ticket-list-card glass-panel">
+                    <div class="ticket-table-wrapper">
+                        <table class="ticket-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th_id">Ticket ID</th>
+                                    <th data-i18n="th_subject">Subject</th>
+                                    <th data-i18n="th_category">Category</th>
+                                    <th data-i18n="th_priority">Priority</th>
+                                    <th data-i18n="th_status">Status</th>
+                                    <th data-i18n="th_created">Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticket-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Knowledge Base View -->
+            <section class="view-panel" id="view-kb">
+                <div class="search-filter-row" style="margin-bottom: 8px;">
+                    <div class="search-wrapper" style="max-width: 400px; width: 100%;">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" class="search-input" id="kb-search-input" placeholder="Search help articles...">
+                    </div>
+                </div>
+                
+                <div class="kb-grid" id="kb-articles-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view-panel" id="view-settings">
+                <div class="settings-grid">
+                    <!-- Support Automation Settings -->
+                    <div class="settings-card glass-panel">
+                        <h2 class="chart-title" style="margin-bottom: 4px;" data-i18n="sett_automation_title">AI Support Automation</h2>
+                        <p class="settings-subtitle" data-i18n="sett_automation_desc">Manage intelligent response strategies and routing priorities.</p>
+                        
+                        <div class="switch-row">
+                            <div class="switch-label">
+                                <span class="switch-title" data-i18n="opt_auto_resolve">Auto-Resolve Inquiries</span>
+                                <span class="switch-desc" data-i18n="opt_auto_resolve_desc">AI automatically resolves tickets matching known solutions.</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="sett-auto-resolve" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="switch-row">
+                            <div class="switch-label">
+                                <span class="switch-title" data-i18n="opt_typing_sim">Simulate Agent Behavior</span>
+                                <span class="switch-desc" data-i18n="opt_typing_sim_desc">Add dynamic delays & typing animations for conversational authenticity.</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="sett-typing-sim" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="switch-row">
+                            <div class="switch-label">
+                                <span class="switch-title" data-i18n="opt_escalation">Smart Escalation Triggers</span>
+                                <span class="switch-desc" data-i18n="opt_escalation_desc">Alert human supervisor if sentiment becomes negative or complex.</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="sett-smart-escalation" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Client Configuration settings -->
+                    <div class="settings-card glass-panel">
+                        <h2 class="chart-title" style="margin-bottom: 4px;" data-i18n="sett_operator_title">Operator Configuration</h2>
+                        <p class="settings-subtitle" data-i18n="sett_operator_desc">Update notification pathways and application interfaces.</p>
+
+                        <div class="switch-row">
+                            <div class="switch-label">
+                                <span class="switch-title" data-i18n="opt_email_notif">Email Syncing Alerts</span>
+                                <span class="switch-desc" data-i18n="opt_email_notif_desc">Receive email alerts on ticket creations & assignment milestones.</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="sett-email-sync">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="switch-row">
+                            <div class="switch-label">
+                                <span class="switch-title" data-i18n="opt_sound_alerts">Auditory Alerts</span>
+                                <span class="switch-desc" data-i18n="opt_sound_alerts_desc">Trigger chime when customer submits messages or issues.</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="sett-sound-alerts" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label for="operator-signature" data-i18n="lbl_signature">Standard Reply Signature</label>
+                            <input type="text" class="form-input" id="operator-signature" value="Best Regards, AURA Operations Support">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Create Ticket Modal -->
+    <div class="modal-overlay" id="create-ticket-modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3 class="modal-title" data-i18n="modal_create_title">Submit New Support Ticket</h3>
+                <button class="close-btn" id="close-create-ticket-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="create-ticket-form">
+                <div class="form-group">
+                    <label for="ticket-subject" data-i18n="form_lbl_subject">Subject</label>
+                    <input type="text" class="form-input" id="ticket-subject" placeholder="e.g. Broken charger packaging, refund delayed" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="ticket-category" data-i18n="form_lbl_category">Category</label>
+                        <select class="form-input" id="ticket-category">
+                            <option value="Refunds & Billing" data-i18n="cat_billing">Refunds & Billing</option>
+                            <option value="Shipping & Orders" data-i18n="cat_shipping">Shipping & Orders</option>
+                            <option value="Account & Tech Support" data-i18n="cat_tech">Account & Tech Support</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ticket-priority" data-i18n="form_lbl_priority">Priority</label>
+                        <select class="form-input" id="ticket-priority">
+                            <option value="Low" data-i18n="priority_low">Low</option>
+                            <option value="Medium" data-i18n="priority_medium" selected>Medium</option>
+                            <option value="High" data-i18n="priority_high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ticket-description" data-i18n="form_lbl_desc">Detailed Request</label>
+                    <textarea class="form-textarea" id="ticket-description" placeholder="Provide full details here to help our operators resolve your request..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancel-create-ticket" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="btn-primary" data-i18n="btn_submit">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ticket Detail & Message Board Modal -->
+    <div class="modal-overlay" id="ticket-detail-modal">
+        <div class="modal-content glass-panel" style="max-width: 800px; width: 90%;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="ticket-detail-title">Ticket details</h3>
+                <button class="close-btn" id="close-ticket-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="ticket-chat-layout">
+                <!-- Left column: Message log -->
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <h4 style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="ticket_log_title">Communication Stream</h4>
+                    <div class="ticket-chat-history" id="ticket-chat-history">
+                        <!-- Filled by JS -->
+                    </div>
+                    <!-- Send message box -->
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" class="chat-input" id="ticket-message-input" placeholder="Type a message to the agent...">
+                        <button class="btn-primary" id="send-ticket-message-btn" style="padding: 10px 16px;"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Right column: Info metadata panel -->
+                <div class="ticket-meta-info">
+                    <div>
+                        <h4 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;" data-i18n="meta_title">Ticket Metrics</h4>
+                        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+                            <div>
+                                <span style="font-weight:600;" data-i18n="meta_status">Status:</span>
+                                <span id="ticket-detail-status"></span>
+                            </div>
+                            <div>
+                                <span style="font-weight:600;" data-i18n="meta_category">Category:</span>
+                                <span id="ticket-detail-category"></span>
+                            </div>
+                            <div>
+                                <span style="font-weight:600;" data-i18n="meta_priority">Priority:</span>
+                                <span id="ticket-detail-priority"></span>
+                            </div>
+                            <div>
+                                <span style="font-weight:600;" data-i18n="meta_created">Created:</span>
+                                <span id="ticket-detail-created"></span>
+                            </div>
+                            <div>
+                                <span style="font-weight:600;" data-i18n="meta_id">Ticket Reference:</span>
+                                <span class="ticket-id" id="ticket-detail-id"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                        <label for="ticket-detail-status-select" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_update_status">Quick Actions</label>
+                        <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <select class="form-input" id="ticket-detail-status-select" style="padding: 8px;">
+                                <option value="open" data-i18n="status_open">Open</option>
+                                <option value="in-progress" data-i18n="status_progress">In Progress</option>
+                                <option value="resolved" data-i18n="status_resolved">Resolved</option>
+                            </select>
+                            <button class="btn-primary" id="update-ticket-status-btn" style="padding: 8px 12px;"><i class="fa-solid fa-floppy-disk"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Knowledge Base Article View Modal -->
+    <div class="modal-overlay" id="kb-detail-modal">
+        <div class="modal-content glass-panel" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="kb-detail-title">Help Center Article</h3>
+                <button class="close-btn" id="close-kb-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span class="status-badge resolved" id="kb-detail-category" style="background: var(--blue-light); color: var(--blue-primary);">Billing</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="kb-detail-views">1,248 views</span>
+                </div>
+                <div id="kb-detail-body" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-main); max-height: 350px; overflow-y: auto; padding-right: 8px;">
+                    <!-- Filled by JS -->
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="close-kb-btn" data-i18n="btn_close">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embedded Application JavaScript Logic -->
+    <script>
+        // --- Translation Dictionary ---
+        const translations = {
+            en: {
+                nav_dashboard: "Dashboard",
+                nav_chat: "AI Copilot",
+                nav_tickets: "Ticket Manager",
+                nav_kb: "Knowledge Base",
+                nav_settings: "System Settings",
+                user_role: "Support Lead",
+                dashboard_title: "Dashboard Analytics",
+                stat_active_tickets: "Active Tickets",
+                stat_chats_today: "Chats Today",
+                stat_resolution_rate: "AI Resolution",
+                stat_avg_response: "Avg Response",
+                chart_weekly_trends: "Weekly Ticket Distribution",
+                chart_query_categories: "Top Query Categories",
+                donut_lbl_types: "Types",
+                legend_billing: "Refunds & Billing (40%)",
+                legend_shipping: "Shipping & Orders (35%)",
+                legend_tech: "Account & Tech Support (25%)",
+                activity_log: "Recent Live Operations",
+                agent_subtitle: "AI Virtual Assistant",
+                agent_online: "Active 24/7",
+                filter_all: "All Statuses",
+                filter_open: "Open",
+                filter_progress: "In Progress",
+                filter_resolved: "Resolved",
+                btn_create_ticket: "Create Ticket",
+                th_id: "Ticket ID",
+                th_subject: "Subject",
+                th_category: "Category",
+                th_priority: "Priority",
+                th_status: "Status",
+                th_created: "Created",
+                sett_automation_title: "AI Support Automation",
+                sett_automation_desc: "Manage intelligent response strategies and routing priorities.",
+                opt_auto_resolve: "Auto-Resolve Inquiries",
+                opt_auto_resolve_desc: "AI automatically resolves tickets matching known solutions.",
+                opt_typing_sim: "Simulate Agent Behavior",
+                opt_typing_sim_desc: "Add dynamic delays & typing animations for conversational authenticity.",
+                opt_escalation: "Smart Escalation Triggers",
+                opt_escalation_desc: "Alert human supervisor if sentiment becomes negative or complex.",
+                sett_operator_title: "Operator Configuration",
+                sett_operator_desc: "Update notification pathways and application interfaces.",
+                opt_email_notif: "Email Syncing Alerts",
+                opt_email_notif_desc: "Receive email alerts on ticket creations & assignment milestones.",
+                opt_sound_alerts: "Auditory Alerts",
+                opt_sound_alerts_desc: "Trigger chime when customer submits messages or issues.",
+                lbl_signature: "Standard Reply Signature",
+                modal_create_title: "Submit New Support Ticket",
+                form_lbl_subject: "Subject",
+                form_lbl_category: "Category",
+                form_lbl_priority: "Priority",
+                form_lbl_desc: "Detailed Request",
+                cat_billing: "Refunds & Billing",
+                cat_shipping: "Shipping & Orders",
+                cat_tech: "Account & Tech Support",
+                priority_low: "Low",
+                priority_medium: "Medium",
+                priority_high: "High",
+                btn_cancel: "Cancel",
+                btn_submit: "Submit Ticket",
+                ticket_log_title: "Communication Stream",
+                meta_title: "Ticket Metrics",
+                meta_status: "Status:",
+                meta_category: "Category:",
+                meta_priority: "Priority:",
+                meta_created: "Created:",
+                meta_id: "Ticket Reference:",
+                lbl_update_status: "Quick Actions",
+                status_open: "Open",
+                status_progress: "In Progress",
+                status_resolved: "Resolved",
+                btn_close: "Close",
+                chat_placeholder: "Ask AURA something... (e.g. Return refund policy, order status)",
+                chat_agent_welcome: "Hello! I am AURA, your 24/7 customer assistant. How can I help you today?",
+                voice_start: "Listening... (Simulating speech-to-text)",
+                voice_success: "Text input transcribed successfully!"
+            },
+            es: {
+                nav_dashboard: "Panel Control",
+                nav_chat: "Copiloto IA",
+                nav_tickets: "Gestor de Tickets",
+                nav_kb: "Base de Conocimientos",
+                nav_settings: "Ajustes del Sistema",
+                user_role: "Jefe de Soporte",
+                dashboard_title: "Métricas y Análisis",
+                stat_active_tickets: "Tickets Activos",
+                stat_chats_today: "Chats Hoy",
+                stat_resolution_rate: "Resolución IA",
+                stat_avg_response: "Respuesta Promedio",
+                chart_weekly_trends: "Distribución Semanal de Tickets",
+                chart_query_categories: "Principales Categorías de Consulta",
+                donut_lbl_types: "Tipos",
+                legend_billing: "Reembolsos y Facturas (40%)",
+                legend_shipping: "Envíos y Pedidos (35%)",
+                legend_tech: "Cuentas y Soporte Técnico (25%)",
+                activity_log: "Operaciones en Vivo Recientes",
+                agent_subtitle: "Asistente Virtual IA",
+                agent_online: "Activo 24/7",
+                filter_all: "Todos los Estados",
+                filter_open: "Abierto",
+                filter_progress: "En Progreso",
+                filter_resolved: "Resuelto",
+                btn_create_ticket: "Crear Ticket",
+                th_id: "ID de Ticket",
+                th_subject: "Asunto",
+                th_category: "Categoría",
+                th_priority: "Prioridad",
+                th_status: "Estado",
+                th_created: "Creado el",
+                sett_automation_title: "Automatización de Soporte IA",
+                sett_automation_desc: "Gestione estrategias de respuesta inteligente y prioridades de enrutamiento.",
+                opt_auto_resolve: "Auto-Resolver Consultas",
+                opt_auto_resolve_desc: "La IA resuelve automáticamente tickets que coinciden con soluciones conocidas.",
+                opt_typing_sim: "Simular Comportamiento de Agente",
+                opt_typing_sim_desc: "Agregue retrasos y animaciones de escritura para mayor autenticidad conversacional.",
+                opt_escalation: "Desencadenadores de Escalar",
+                opt_escalation_desc: "Alerta al supervisor humano si el sentimiento se vuelve negativo o complejo.",
+                sett_operator_title: "Configuración del Operador",
+                sett_operator_desc: "Actualice las vías de notificación y las interfaces de usuario.",
+                opt_email_notif: "Alertas de Sincronización Email",
+                opt_email_notif_desc: "Reciba alertas por correo sobre la creación de tickets e hitos de asignación.",
+                opt_sound_alerts: "Alertas Auditivas",
+                opt_sound_alerts_desc: "Activa un timbre cuando el cliente envía mensajes o incidencias.",
+                lbl_signature: "Firma Estándar de Respuesta",
+                modal_create_title: "Enviar Nuevo Ticket de Soporte",
+                form_lbl_subject: "Asunto",
+                form_lbl_category: "Categoría",
+                form_lbl_priority: "Prioridad",
+                form_lbl_desc: "Solicitud Detallada",
+                cat_billing: "Reembolsos y Facturas",
+                cat_shipping: "Envíos y Pedidos",
+                cat_tech: "Cuentas y Soporte Técnico",
+                priority_low: "Baja",
+                priority_medium: "Media",
+                priority_high: "Alta",
+                btn_cancel: "Cancelar",
+                btn_submit: "Enviar Ticket",
+                ticket_log_title: "Flujo de Comunicación",
+                meta_title: "Métricas del Ticket",
+                meta_status: "Estado:",
+                meta_category: "Categoría:",
+                meta_priority: "Prioridad:",
+                meta_created: "Creado:",
+                meta_id: "Referencia del Ticket:",
+                lbl_update_status: "Acciones Rápidas",
+                status_open: "Abierto",
+                status_progress: "En Progreso",
+                status_resolved: "Resuelto",
+                btn_close: "Cerrar",
+                chat_placeholder: "Pregunte a AURA... (ej. Política de reembolso, estado del pedido)",
+                chat_agent_welcome: "¡Hola! Soy AURA, su asistente de soporte 24/7. ¿Cómo puedo ayudarle hoy?",
+                voice_start: "Escuchando... (Simulando conversión de voz a texto)",
+                voice_success: "¡Entrada de texto transcrita con éxito!"
+            },
+            fr: {
+                nav_dashboard: "Tableau de Bord",
+                nav_chat: "Copilote IA",
+                nav_tickets: "Gestion des Tickets",
+                nav_kb: "Base de Connaissances",
+                nav_settings: "Paramètres Système",
+                user_role: "Directeur Support",
+                dashboard_title: "Statistiques et Analyses",
+                stat_active_tickets: "Tickets Actifs",
+                stat_chats_today: "Chats Aujourd'hui",
+                stat_resolution_rate: "Résolution IA",
+                stat_avg_response: "Temps de Réponse Moy.",
+                chart_weekly_trends: "Distribution Hebdomadaire des Tickets",
+                chart_query_categories: "Catégories de Requêtes Principales",
+                donut_lbl_types: "Types",
+                legend_billing: "Remboursements & Facturation (40%)",
+                legend_shipping: "Expéditions & Commandes (35%)",
+                legend_tech: "Comptes & Support Technique (25%)",
+                activity_log: "Opérations en Direct Récentes",
+                agent_subtitle: "Assistant Virtuel IA",
+                agent_online: "Actif 24/7",
+                filter_all: "Tous les Statuts",
+                filter_open: "Ouvert",
+                filter_progress: "En Cours",
+                filter_resolved: "Résolu",
+                btn_create_ticket: "Créer un Ticket",
+                th_id: "ID du Ticket",
+                th_subject: "Sujet",
+                th_category: "Catégorie",
+                th_priority: "Priorité",
+                th_status: "Statut",
+                th_created: "Créé le",
+                sett_automation_title: "Automatisation du Support IA",
+                sett_automation_desc: "Gérer les stratégies de réponse intelligente et le routage des priorités.",
+                opt_auto_resolve: "Auto-Résolution des Demandes",
+                opt_auto_resolve_desc: "L'IA résout automatiquement les tickets correspondant à des solutions connues.",
+                opt_typing_sim: "Simuler le Comportement d'Agent",
+                opt_typing_sim_desc: "Ajouter des délais de saisie et des animations pour plus de réalisme.",
+                opt_escalation: "Déclencheurs d'Escalade Intelligente",
+                opt_escalation_desc: "Alerter le superviseur si le sentiment devient négatif ou complexe.",
+                sett_operator_title: "Configuration de l'Opérateur",
+                sett_operator_desc: "Mettre à jour les notifications et l'interface utilisateur.",
+                opt_email_notif: "Alertes de Synchronisation Email",
+                opt_email_notif_desc: "Recevoir des alertes email pour les créations et jalons de tickets.",
+                opt_sound_alerts: "Alertes Sonores",
+                opt_sound_alerts_desc: "Déclencher un son lorsque le client envoie des messages ou signale un problème.",
+                lbl_signature: "Signature de Réponse Standard",
+                modal_create_title: "Soumettre un Nouveau Ticket",
+                form_lbl_subject: "Sujet",
+                form_lbl_category: "Catégorie",
+                form_lbl_priority: "Priorité",
+                form_lbl_desc: "Détails de la Requête",
+                cat_billing: "Remboursements & Facturation",
+                cat_shipping: "Expéditions & Commandes",
+                cat_tech: "Comptes & Support Technique",
+                priority_low: "Faible",
+                priority_medium: "Moyenne",
+                priority_high: "Élevée",
+                btn_cancel: "Annuler",
+                btn_submit: "Soumettre le Ticket",
+                ticket_log_title: "Flux de Communication",
+                meta_title: "Métriques du Ticket",
+                meta_status: "Statut:",
+                meta_category: "Catégorie:",
+                meta_priority: "Priorité:",
+                meta_created: "Créé:",
+                meta_id: "Référence du Ticket:",
+                lbl_update_status: "Actions Rapides",
+                status_open: "Ouvert",
+                status_progress: "En Cours",
+                status_resolved: "Résolu",
+                btn_close: "Fermer",
+                chat_placeholder: "Posez votre question à AURA... (ex. Politique de remboursement, statut colis)",
+                chat_agent_welcome: "Bonjour! Je suis AURA, votre assistante IA disponible 24/7. Comment puis-je vous aider aujourd'hui?",
+                voice_start: "Écoute en cours... (Simulation de dictée vocale)",
+                voice_success: "Entrée de texte transcrite avec succès!"
+            },
+            de: {
+                nav_dashboard: "Dashboard",
+                nav_chat: "KI-Copilot",
+                nav_tickets: "Ticket-Manager",
+                nav_kb: "Wissensdatenbank",
+                nav_settings: "Systemeinstellungen",
+                user_role: "Support-Leiter",
+                dashboard_title: "Dashboard & Analysen",
+                stat_active_tickets: "Aktive Tickets",
+                stat_chats_today: "Chats Heute",
+                stat_resolution_rate: "KI-Lösungsrate",
+                stat_avg_response: "Durchschn. Antwort",
+                chart_weekly_trends: "Wöchentliche Ticketverteilung",
+                chart_query_categories: "Top-Anfragenkategorien",
+                donut_lbl_types: "Typen",
+                legend_billing: "Rückerstattung & Rechnung (40%)",
+                legend_shipping: "Versand & Bestellungen (35%)",
+                legend_tech: "Konto & Technischer Support (25%)",
+                activity_log: "Aktuelle Live-Aktivitäten",
+                agent_subtitle: "Virtueller KI-Assistent",
+                agent_online: "Aktiv 24/7",
+                filter_all: "Alle Status",
+                filter_open: "Offen",
+                filter_progress: "In Bearbeitung",
+                filter_resolved: "Gelöst",
+                btn_create_ticket: "Ticket erstellen",
+                th_id: "Ticket-ID",
+                th_subject: "Betreff",
+                th_category: "Kategorie",
+                th_priority: "Priorität",
+                th_status: "Status",
+                th_created: "Erstellt am",
+                sett_automation_title: "KI-Support-Automatisierung",
+                sett_automation_desc: "Verwalten Sie intelligente Antwortstrategien und Routing-Prioritäten.",
+                opt_auto_resolve: "Anfragen automatisch lösen",
+                opt_auto_resolve_desc: "KI löst Tickets, die mit bekannten Lösungen übereinstimmen, automatisch auf.",
+                opt_typing_sim: "Agentenverhalten simulieren",
+                opt_typing_sim_desc: "Dynamische Verzögerungen und Tipp-Animationen für mehr Authentizität hinzufügen.",
+                opt_escalation: "Intelligente Eskalationsauslöser",
+                opt_escalation_desc: "Benachrichtigen Sie Vorgesetzte bei unzufriedenem Kunden-Ton oder komplexen Themen.",
+                sett_operator_title: "Bedienerkonfiguration",
+                sett_operator_desc: "Aktualisieren Sie Benachrichtigungswege und Benutzeroberflächen.",
+                opt_email_notif: "E-Mail-Benachrichtigungen",
+                opt_email_notif_desc: "Erhalten Sie E-Mail-Benachrichtigungen bei Ticket-Erstellung und Status-Meilensteinen.",
+                opt_sound_alerts: "Akustische Signale",
+                opt_sound_alerts_desc: "Spielt einen Ton ab, wenn Kunden Nachrichten oder Tickets senden.",
+                lbl_signature: "Standard-Antwortsignatur",
+                modal_create_title: "Neues Support-Ticket einreichen",
+                form_lbl_subject: "Betreff",
+                form_lbl_category: "Kategorie",
+                form_lbl_priority: "Priorität",
+                form_lbl_desc: "Detaillierte Anfrage",
+                cat_billing: "Rückerstattung & Rechnung",
+                cat_shipping: "Versand & Bestellungen",
+                cat_tech: "Konto & Technischer Support",
+                priority_low: "Niedrig",
+                priority_medium: "Mittel",
+                priority_high: "Hoch",
+                btn_cancel: "Abbrechen",
+                btn_submit: "Ticket einreichen",
+                ticket_log_title: "Kommunikationsverlauf",
+                meta_title: "Ticket-Details",
+                meta_status: "Status:",
+                meta_category: "Kategorie:",
+                meta_priority: "Priorität:",
+                meta_created: "Erstellt:",
+                meta_id: "Ticket-Referenz:",
+                lbl_update_status: "Schnellaktionen",
+                status_open: "Offen",
+                status_progress: "In Bearbeitung",
+                status_resolved: "Gelöst",
+                btn_close: "Schließen",
+                chat_placeholder: "Fragen Sie AURA... (z.B. Rückerstattungsrichtlinie, Bestellstatus)",
+                chat_agent_welcome: "Hallo! Ich bin AURA, Ihr 24/7 KI-Assistent. Wie kann ich Ihnen heute helfen?",
+                voice_start: "Zuhören läuft... (Simulierte Sprache-zu-Text-Erfassung)",
+                voice_success: "Text wurde erfolgreich transkribiert!"
+            },
+            ja: {
+                nav_dashboard: "ダッシュボード",
+                nav_chat: "AIコパイロット",
+                nav_tickets: "チケット管理",
+                nav_kb: "ナレッジベース",
+                nav_settings: "システム設定",
+                user_role: "サポートリード",
+                dashboard_title: "ダッシュボード分析",
+                stat_active_tickets: "アクティブなチケット",
+                stat_chats_today: "本日のチャット数",
+                stat_resolution_rate: "AI解決率",
+                stat_avg_response: "平均応答時間",
+                chart_weekly_trends: "週次チケット配布",
+                chart_query_categories: "上位のお問い合わせカテゴリ",
+                donut_lbl_types: "種類",
+                legend_billing: "返金と請求 (40%)",
+                legend_shipping: "配送と注文 (35%)",
+                legend_tech: "アカウントと技術サポート (25%)",
+                activity_log: "最近の運用ログ",
+                agent_subtitle: "AIバーチャルアシスタント",
+                agent_online: "24時間365日稼働",
+                filter_all: "すべてのステータス",
+                filter_open: "新規",
+                filter_progress: "進行中",
+                filter_resolved: "解決済み",
+                btn_create_ticket: "チケットを作成",
+                th_id: "チケットID",
+                th_subject: "件名",
+                th_category: "カテゴリ",
+                th_priority: "優先度",
+                th_status: "ステータス",
+                th_created: "作成日時",
+                sett_automation_title: "AIサポート自動化",
+                sett_automation_desc: "インテelligent応答戦略とルーティング優先度を管理します。",
+                opt_auto_resolve: "自動で解決する",
+                opt_auto_resolve_desc: "解決策が判明しているチケットをAIが自動で解決済みにします。",
+                opt_typing_sim: "エージェントの動作をシミュレート",
+                opt_typing_sim_desc: "チャット応答に自然な待機時間と入力中アニメーションを追加します。",
+                opt_escalation: "スマートエスカレーション起動",
+                opt_escalation_desc: "感情分析で不満を検知した場合に、自動で担当オペレーターへ繋ぎます。",
+                sett_operator_title: "オペレーター設定",
+                sett_operator_desc: "通知設定とインターフェーステーマを更新します。",
+                opt_email_notif: "メール同期通知",
+                opt_email_notif_desc: "チケットの新規作成やステータス変更時にメール通知を受け取ります。",
+                opt_sound_alerts: "効果音通知",
+                opt_sound_alerts_desc: "お客様からの新着メッセージ受信時にチャイム音を鳴らします。",
+                lbl_signature: "標準の応答署名",
+                modal_create_title: "新規サポートチケットの送信",
+                form_lbl_subject: "件名",
+                form_lbl_category: "カテゴリ",
+                form_lbl_priority: "優先度",
+                form_lbl_desc: "お問い合わせ内容",
+                cat_billing: "返金と請求",
+                cat_shipping: "配送と注文",
+                cat_tech: "アカウントと技術サポート",
+                priority_low: "低",
+                priority_medium: "中",
+                priority_high: "高",
+                btn_cancel: "キャンセル",
+                btn_submit: "チケットを送信",
+                ticket_log_title: "コミュニケーションログ",
+                meta_title: "チケット情報",
+                meta_status: "ステータス:",
+                meta_category: "カテゴリ:",
+                meta_priority: "優先度:",
+                meta_created: "作成日:",
+                meta_id: "チケット番号:",
+                lbl_update_status: "クイックアクション",
+                status_open: "新規",
+                status_progress: "進行中",
+                status_resolved: "解決済み",
+                btn_close: "閉じる",
+                chat_placeholder: "AURAに質問する... (例：返金ポリシー、注文の配送状況)",
+                chat_agent_welcome: "こんにちは！AIアシスタントのAURAです。24時間いつでもお客様のご質問にお答えします。本日はどのようなご用件でしょうか？",
+                voice_start: "聞き取り中... (音声認識をシミュレート中)",
+                voice_success: "音声の文字起こしに成功しました！"
+            }
+        };
+
+        // --- Chatbot Automated Multilingual Responses ---
+        const botReplies = {
+            en: {
+                greetings: ["Hello! How can I help you today?", "Hi there! What can AURA support you with?", "Greetings! Let me know what you need help with."],
+                billing: [
+                    "Our billing policy allows refunds within 30 days of purchase. Simply navigate to 'Ticket Manager' and file a Refund ticket.",
+                    "If you see a double charge on your invoice, it is typically a temporary pre-authorization hold from your bank that clears within 3-5 business days."
+                ],
+                shipping: [
+                    "Standard delivery takes 3-7 business days. You can track your order using the link sent to your registered email.",
+                    "To modify shipping details, please contact us within 1 hour of purchase. Let me know if you would like me to create an escalation ticket."
+                ],
+                tech: [
+                    "To reset your password: Click 'Forgot Password' on the login screen, enter your email, and follow the reset link instructions.",
+                    "For API integration: Make sure to check our Knowledge Base documentation on webhook setup and token authorization keys."
+                ],
+                ticket_escalation: "I have drafted a support ticket based on our conversation. You can view or submit it in the 'Ticket Manager' section.",
+                fallback: "I'm not fully sure about that query. Would you like me to connect you with a human support agent or draft a ticket for you?"
+            },
+            es: {
+                greetings: ["¡Hola! ¿Cómo puedo ayudarle hoy?", "¡Hola! ¿En qué puede ayudarle AURA?", "¡Saludos! Dígame qué necesita."],
+                billing: [
+                    "Nuestra política permite reembolsos dentro de los 30 días posteriores a la compra. Vaya al 'Gestor de Tickets' para solicitarlo.",
+                    "Si ve un cargo doble, generalmente es una retención de preautorización bancaria temporal que desaparecerá en 3 a 5 días hábiles."
+                ],
+                shipping: [
+                    "El envío estándar tarda de 3 a 7 días hábiles. Puede realizar el seguimiento utilizando el enlace enviado a su correo.",
+                    "Para cambiar la dirección de envío, notifíquenos en un plazo de 1 hora tras la compra. ¿Desea que cree un ticket de escalado?"
+                ],
+                tech: [
+                    "Para restablecer la contraseña: Haga clic en 'Olvidé mi contraseña', introduzca su correo y siga las instrucciones del enlace.",
+                    "Para integraciones API: Consulte la guía de configuración de webhooks y tokens de seguridad en nuestra Base de Conocimientos."
+                ],
+                ticket_escalation: "He preparado un borrador de ticket basado en nuestra charla. Puede revisarlo y enviarlo desde el 'Gestor de Tickets'.",
+                fallback: "No estoy completamente segura de entender. ¿Le gustaría que redacte un ticket para nuestro equipo humano?"
+            },
+            fr: {
+                greetings: ["Bonjour! Comment puis-je vous aider aujourd'hui?", "Salut! En quoi AURA peut-elle vous être utile?", "Bonjour! Dites-moi ce dont vous avez besoin."],
+                billing: [
+                    "Les remboursements sont acceptés dans les 30 jours suivant l'achat. Allez dans le 'Gestion des Tickets' pour soumettre votre demande.",
+                    "Un double prélèvement est souvent une pré-autorisation temporaire de votre banque, qui s'annule généralement sous 3 à 5 jours ouvrés."
+                ],
+                shipping: [
+                    "La livraison standard prend 3 à 7 jours ouvrés. Suivez votre colis via le lien reçu par e-mail.",
+                    "Pour modifier votre adresse de livraison, contactez-nous dans l'heure suivant l'achat. Souhaitez-vous créer un ticket d'escalade?"
+                ],
+                tech: [
+                    "Pour réinitialiser votre mot de passe: Cliquez sur 'Mot de passe oublié', saisissez votre e-mail et suivez les instructions.",
+                    "Pour l'intégration de l'API: Veuillez consulter le guide de configuration des webhooks et clés de sécurité dans notre Base de Connaissances."
+                ],
+                ticket_escalation: "J'ai préparé un projet de ticket suite à notre échange. Vous pouvez le soumettre dans l'onglet 'Gestion des Tickets'.",
+                fallback: "Je ne suis pas sûre de bien comprendre. Souhaitez-vous que je crée un ticket pour notre équipe technique?"
+            },
+            de: {
+                greetings: ["Hallo! Wie kann ich Ihnen heute helfen?", "Hallo! Wie kann AURA Sie heute unterstützen?", "Guten Tag! Lassen Sie mich wissen, wie ich helfen kann."],
+                billing: [
+                    "Rückerstattungen sind innerhalb von 30 Tagen möglich. Reichen Sie dazu einfach ein Ticket im 'Ticket-Manager' ein.",
+                    "Eine Doppelbuchung ist meist eine temporäre Reservierung Ihrer Bank. Diese wird in 3-5 Werktagen automatisch gelöscht."
+                ],
+                shipping: [
+                    "Die Standardlieferung dauert 3-7 Werktage. Verfolgen Sie Ihr Paket über den Link in Ihrer Bestätigungs-E-Mail.",
+                    "Lieferadressen können nur innerhalb von 1 Stunde nach Bestellung geändert werden. Soll ich ein Escalation-Ticket erstellen?"
+                ],
+                tech: [
+                    "Passwort zurücksetzen: Klicken Sie beim Login auf 'Passwort vergessen', geben Sie Ihre E-Mail ein und folgen Sie dem Link.",
+                    "Für API-Integrationen: Bitte beachten Sie unsere Anleitungen zur Webhook-Einrichtung in der Wissensdatenbank."
+                ],
+                ticket_escalation: "Ich habe ein Support-Ticket basierend auf unserem Chat entworfen. Sie finden es im 'Ticket-Manager'.",
+                fallback: "Da bin ich mir nicht sicher. Möchten Sie, dass ich ein Ticket für einen menschlichen Mitarbeiter erstelle?"
+            },
+            ja: {
+                greetings: ["こんにちは！どのようなご用件でしょうか？", "こんにちは！何かお困りのことはありますか？", "いらっしゃいませ！お手伝いできることをお知らせください。"],
+                billing: [
+                    "購入後30日以内であれば返金可能です。チケット管理メニューから返金申請を行ってください。",
+                    "重複した請求が表示されている場合、銀行による一時的な仮承認（オーソリ）の可能性があります。通常3〜5営業日以内に解除されます。"
+                ],
+                shipping: [
+                    "通常配送は3〜7営業日かかります。発送完了メールに記載された追跡リンクから状況をご確認いただけます。",
+                    "配送先住所の変更は、注文後1時間以内のみ受け付けています。チケットを作成してサポートチームにエスカレーションしますか？"
+                ],
+                tech: [
+                    "パスワードの再設定：ログイン画面の「パスワード再設定」から登録メールアドレスを入力してください。セキュリティのため、送信された再設定リンクの有効期限は2時間です。",
+                    "API連携について：Webhookの設定とトークンキーについては、ナレッジベース内の開発者向けドキュメントをご確認ください。"
+                ],
+                ticket_escalation: "会話内容に基づいてサポートチケットを作成しました。「チケット管理」画面から送信・確認できます。",
+                fallback: "申し訳ありません、よくわかりませんでした。オペレーターに繋ぐためのチケットを作成しますか？"
+            }
+        };
+
+        // --- Mock Knowledge Base Articles ---
+        const kbArticles = {
+            en: [
+                { id: 1, category: "Refunds & Billing", views: 245, title: "How to request a refund", body: "To request a refund, go to the Ticket Manager tab in your dashboard, click 'Create Ticket', select the 'Refunds & Billing' category, and provide your order number and refund reason. Refunds are processed back to the original payment method within 5-10 business days after approval." },
+                { id: 2, category: "Refunds & Billing", views: 189, title: "Understanding billing charges", body: "If you notice an unexpected charge, check if it matches a subscription renewal or if there are multiple shipments in progress. Pre-authorization charges appear as temporary holds and will automatically disappear after a few days." },
+                { id: 3, category: "Shipping & Orders", views: 341, title: "Tracking international shipments", body: "All international shipments are dispatched via DHL/FedEx. Once shipped, you will receive a tracking ID via email. Transit times generally range from 7 to 14 business days depending on customs clearance procedures." },
+                { id: 4, category: "Shipping & Orders", views: 112, title: "Changing your delivery address", body: "Delivery addresses can be updated within 60 minutes of placing your order. After this window, the package is sent to our logistics warehouse and cannot be modified. If the delivery fails, it will return to us for re-shipment." },
+                { id: 5, category: "Account & Tech Support", views: 420, title: "Resetting account passwords", body: "If you forgot your password, go to the portal login page and click 'Forgot Password'. Enter your registered email address to receive a secure recovery link. The link expires after 2 hours for security reasons." },
+                { id: 6, category: "Account & Tech Support", views: 295, title: "Setting up API webhooks", body: "AURA supports webhook alerts for ticket creation, status changes, and message replies. Configure your payload URL inside the developer settings tab, choose JSON format, and verify the webhook signature header containing your unique secret token." }
+            ],
+            es: [
+                { id: 1, category: "Refunds & Billing", views: 245, title: "Cómo solicitar un reembolso", body: "Para solicitar un reembolso, vaya a la pestaña Gestor de Tickets, haga clic en 'Crear Ticket', seleccione la categoría 'Reembolsos y Facturas' y escriba el número de pedido. Se procesa en 5-10 días." },
+                { id: 2, category: "Refunds & Billing", views: 189, title: "Cargos de facturación inesperados", body: "Verifique si corresponde a una renovación de suscripción. Los cargos de preautorización bancarios aparecen como retenciones temporales que se cancelan solas." },
+                { id: 3, category: "Shipping & Orders", views: 341, title: "Seguimiento de envíos internacionales", body: "Los envíos se realizan por DHL/FedEx. Recibirá un código de seguimiento por correo. Los plazos habituales son de 7 a 14 días laborables." },
+                { id: 4, category: "Shipping & Orders", views: 112, title: "Cambiar la dirección de entrega", body: "Puede cambiar la dirección en los 60 minutos posteriores a la realización de la compra. Después de este tiempo el pedido ya está en almacén." },
+                { id: 5, category: "Account & Tech Support", views: 420, title: "Restablecer contraseñas de cuentas", body: "Haga clic en 'Olvidé mi contraseña' en la pantalla de inicio de sesión. Ingrese su correo para recibir el enlace de recuperación, que expira en 2 horas." },
+                { id: 6, category: "Account & Tech Support", views: 295, title: "Configurar webhooks de API", body: "Configure la URL en los ajustes de desarrollador. Elija formato JSON y valide la cabecera de la firma digital con su clave secreta." }
+            ],
+            fr: [
+                { id: 1, category: "Refunds & Billing", views: 245, title: "Demander un remboursement", body: "Accédez à l'onglet Gestion des Tickets, cliquez sur 'Créer un Ticket', choisissez 'Remboursements & Facturation' et indiquez le numéro de commande. Le remboursement prend 5 à 10 jours." },
+                { id: 2, category: "Refunds & Billing", views: 189, title: "Comprendre les frais de facturation", body: "Vérifiez s'il s'agit d'un renouvellement d'abonnement. Les frais de pré-autorisation s'affichent sous forme de retenue temporaire avant de disparaître." },
+                { id: 3, category: "Shipping & Orders", views: 341, title: "Suivi des envois internationaux", body: "Les expéditions se font via DHL/FedEx. Vous recevrez un numéro de suivi par e-mail. Les délais de livraison varient de 7 à 14 jours ouvrés." },
+                { id: 4, category: "Shipping & Orders", views: 112, title: "Modifier votre adresse de livraison", body: "L'adresse peut être modifiée dans les 60 minutes suivant la commande. Passé ce délai, le colis est déjà en préparation dans notre entrepôt." },
+                { id: 5, category: "Account & Tech Support", views: 420, title: "Réinitialiser le mot de passe", body: "Cliquez sur 'Mot de passe oublié' sur la page de connexion. Entrez votre adresse e-mail pour recevoir un lien de récupération valable 2 heures." },
+                { id: 6, category: "Account & Tech Support", views: 295, title: "Configurer les webhooks API", body: "Renseignez l'URL cible dans les paramètres développeur, sélectionnez le format JSON et vérifiez la signature HMAC à l'aide de votre jeton secret." }
+            ],
+            de: [
+                { id: 1, category: "Refunds & Billing", views: 245, title: "Rückerstattung beantragen", body: "Gehen Sie im Ticket-Manager auf 'Ticket erstellen', wählen Sie 'Rückerstattung & Rechnung' und geben Sie die Bestellnummer an. Die Bearbeitung dauert 5-10 Werktage." },
+                { id: 2, category: "Refunds & Billing", views: 189, title: "Unerwartete Buchungen verstehen", body: "Prüfen Sie, ob es sich um ein Abonnement handelt. Autorisierungshalterungen werden von Banken als reservierte Beträge angezeigt und verfallen bald." },
+                { id: 3, category: "Shipping & Orders", views: 341, title: "Internationale Sendungsverfolgung", body: "Der Versand erfolgt über DHL/FedEx. Sie erhalten eine Tracking-ID per E-Mail. Die Lieferzeit beträgt in der Regel 7-14 Werktage." },
+                { id: 4, category: "Shipping & Orders", views: 112, title: "Lieferadresse ändern", body: "Adressen können innerhalb von 60 Minuten nach Bestellung angepasst werden. Danach befindet sich das Paket bereits im Logistikprozess." },
+                { id: 5, category: "Account & Tech Support", views: 420, title: "Passwort zurücksetzen", body: "Klicken Sie auf 'Passwort vergessen', geben Sie Ihre E-Mail ein und öffnen Sie den Wiederherstellungslink (Gültigkeit: 2 Stunden)." },
+                { id: 6, category: "Account & Tech Support", views: 295, title: "API-Webhooks einrichten", body: "Geben Sie die Empfänger-URL in den Entwicklereinstellungen an. Wählen Sie das JSON-Format und verifizieren Sie den Signatur-Header mit dem Secret-Token." }
+            ],
+            ja: [
+                { id: 1, category: "Refunds & Billing", views: 245, title: "返金を申請する方法", body: "チケット管理タブから「チケットを作成」をクリックし、「返金と請求」カテゴリを選択の上、注文番号を明記してください。承認後、5〜10営業日以内に返金されます。" },
+                { id: 2, category: "Refunds & Billing", views: 189, title: "予期しない請求について", body: "定期的な自動更新プランになっていないかご確認ください。一時的な与信確保（デポジット）の保留状態は、数日経てば自動的に消去されます。" },
+                { id: 3, category: "Shipping & Orders", views: 341, title: "国際配送の追跡方法", body: "国際配送はすべてDHL/FedExを通じて発送されます。追跡番号はメールで届きます。配送状況によりますが、通常7〜14営業日で配達されます。" },
+                { id: 4, category: "Shipping & Orders", views: 112, title: "お届け先住所の変更", body: "注文後60分以内であれば変更可能です。それ以降は倉庫での発送準備に入るため、住所の変更はできなくなりますのでご注意ください。" },
+                { id: 5, category: "Account & Tech Support", views: 420, title: "パスワードの再設定方法", body: "ログイン画面の「パスワード再設定」から登録メールアドレスを入力してください。セキュリティのため、送信された再設定リンクの有効期限は2時間です。" },
+                { id: 6, category: "Account & Tech Support", views: 295, title: "API Webhookの設定", body: "AURAではWebhook連携に対応しています。開発者設定画面で通知先URLを設定し、JSON形式を選択の上、シークレットトークンで署名検証を行ってください。" }
+            ]
+        };
+
+        // --- App State Management ---
+        const state = {
+            currentView: "dashboard",
+            currentLanguage: localStorage.getItem("aura_lang") || "en",
+            theme: localStorage.getItem("aura_theme") || "dark",
+            chatHistory: JSON.parse(localStorage.getItem("aura_chat")) || [],
+            tickets: JSON.parse(localStorage.getItem("aura_tickets")) || [],
+            activities: JSON.parse(localStorage.getItem("aura_activities")) || [],
+            settings: {
+                autoResolve: localStorage.getItem("sett_auto_resolve") !== "false",
+                typingSim: localStorage.getItem("sett_typing_sim") !== "false",
+                smartEscalation: localStorage.getItem("sett_smart_escalation") !== "false",
+                emailSync: localStorage.getItem("sett_email_sync") === "true",
+                soundAlerts: localStorage.getItem("sett_sound_alerts") !== "false",
+                signature: localStorage.getItem("sett_signature") || "Best Regards, AURA Operations Support"
+            }
+        };
+
+        // --- Default Seed Data ---
+        const seedData = {
+            initialize: function() {
+                // Default tickets if empty
+                if (state.tickets.length === 0) {
+                    state.tickets = [
+                        {
+                            id: "TKT-8240",
+                            subject: "Late shipping refund request",
+                            category: "Refunds & Billing",
+                            priority: "High",
+                            status: "in-progress",
+                            created: "2026-06-28 14:20",
+                            messages: [
+                                { sender: "user", text: "My standard shipping package is delayed by 5 days. I need a refund on the delivery cost.", time: "14:20" },
+                                { sender: "agent", text: "Hello, I am checking the carrier records. I see the courier delayed transit due to weather conditions. I am processing your shipping fee refund.", time: "14:45" }
+                            ]
+                        },
+                        {
+                            id: "TKT-4125",
+                            subject: "Password reset link not received",
+                            category: "Account & Tech Support",
+                            priority: "Medium",
+                            status: "resolved",
+                            created: "2026-06-29 09:15",
+                            messages: [
+                                { sender: "user", text: "I have requested a password reset three times, but no email arrived in my inbox or spam folder.", time: "09:15" },
+                                { sender: "agent", text: "I have manually cleared the security lock on your account and triggered a fresh recovery link. Please verify now.", time: "09:30" },
+                                { sender: "user", text: "Thanks, it worked! I logged in successfully.", time: "09:35" }
+                            ]
+                        },
+                        {
+                            id: "TKT-9081",
+                            subject: "API Signature authorization verification failing",
+                            category: "Account & Tech Support",
+                            priority: "High",
+                            status: "open",
+                            created: "2026-06-30 08:10",
+                            messages: [
+                                { sender: "user", text: "We are trying to connect our billing CRM to AURA webhook APIs. The HMAC signatures do not match our server hash.", time: "08:10" }
+                            ]
+                        }
+                    ];
+                    localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+                }
+
+                // Initialize Chat History with one friendly welcome message if empty
+                if (state.chatHistory.length === 0) {
+                    state.chatHistory = [
+                        { sender: "bot", text: translations[state.currentLanguage].chat_agent_welcome, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+                    ];
+                    localStorage.setItem("aura_chat", JSON.stringify(state.chatHistory));
+                }
+
+                // Default activity operations logs
+                if (state.activities.length === 0) {
+                    state.activities = [
+                        { text: "System initialized. AI engine active in 5 languages.", type: "system", time: "09:00" },
+                        { text: "Ticket TKT-9081 submitted by developer node.", type: "ticket", time: "08:10" },
+                        { text: "Ticket TKT-4125 marked as Resolved.", type: "status", time: "Yesterday" }
+                    ];
+                    localStorage.setItem("aura_activities", JSON.stringify(state.activities));
+                }
+            }
+        };
+
+        // --- App Initialization & Event Listeners ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // Seed default data
+            seedData.initialize();
+            
+            // Set Theme
+            document.documentElement.setAttribute("data-theme", state.theme);
+            updateThemeIcon();
+
+            // Set Selectors values
+            document.getElementById("lang-selector").value = state.currentLanguage;
+            document.getElementById("sett-auto-resolve").checked = state.settings.autoResolve;
+            document.getElementById("sett-typing-sim").checked = state.settings.typingSim;
+            document.getElementById("sett-smart-escalation").checked = state.settings.smartEscalation;
+            document.getElementById("sett-email-sync").checked = state.settings.emailSync;
+            document.getElementById("sett-sound-alerts").checked = state.settings.soundAlerts;
+            document.getElementById("operator-signature").value = state.settings.signature;
+
+            // Apply translations initially
+            applyTranslations();
+
+            // Render components
+            renderDashboardStats();
+            renderActivityLogs();
+            renderWeeklyBarChart();
+            renderChatHistory();
+            renderTicketTable();
+            renderKbArticles();
+
+            // Sidebar navigation clicks
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.addEventListener("click", () => {
+                    const viewName = item.getAttribute("data-target");
+                    switchView(viewName);
+                    
+                    // On mobile, close sidebar drawer
+                    document.getElementById("sidebar").classList.remove("active");
+                });
+            });
+
+            // Mobile nav toggle
+            document.getElementById("sidebar-toggle").addEventListener("click", () => {
+                document.getElementById("sidebar").classList.add("active");
+            });
+
+            // Click outside sidebar on mobile closes it
+            document.addEventListener("click", (e) => {
+                const sidebar = document.getElementById("sidebar");
+                const toggle = document.getElementById("sidebar-toggle");
+                if (window.innerWidth <= 768 && sidebar.classList.contains("active") && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                    sidebar.classList.remove("active");
+                }
+            });
+
+            // Theme Switcher Click
+            document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+                state.theme = state.theme === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", state.theme);
+                localStorage.setItem("aura_theme", state.theme);
+                updateThemeIcon();
+                triggerSound("click");
+            });
+
+            // Language Selector Change
+            document.getElementById("lang-selector").addEventListener("change", (e) => {
+                state.currentLanguage = e.target.value;
+                localStorage.setItem("aura_lang", state.currentLanguage);
+                applyTranslations();
+                renderKbArticles();
+                triggerSound("info");
+            });
+
+            // Chat Message Submit
+            document.getElementById("send-chat-btn").addEventListener("click", submitChatMessage);
+            document.getElementById("chat-input-field").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") submitChatMessage();
+            });
+
+            // voice command simulation click
+            document.getElementById("voice-input-btn").addEventListener("click", simulateVoiceInput);
+
+            // Modal creation hooks
+            const createModal = document.getElementById("create-ticket-modal");
+            document.getElementById("open-create-ticket-modal").addEventListener("click", () => {
+                createModal.classList.add("active");
+            });
+            document.getElementById("close-create-ticket-modal").addEventListener("click", () => {
+                createModal.classList.remove("active");
+            });
+            document.getElementById("cancel-create-ticket").addEventListener("click", () => {
+                createModal.classList.remove("active");
+            });
+            document.getElementById("create-ticket-form").addEventListener("submit", submitNewTicket);
+
+            // Search and filter tickets
+            document.getElementById("ticket-search-input").addEventListener("input", filterTickets);
+            document.getElementById("ticket-status-filter").addEventListener("change", filterTickets);
+
+            // Search Knowledge Base
+            document.getElementById("kb-search-input").addEventListener("input", filterKbArticles);
+
+            // Update settings in state on switch click
+            document.getElementById("sett-auto-resolve").addEventListener("change", (e) => {
+                state.settings.autoResolve = e.target.checked;
+                localStorage.setItem("sett_auto_resolve", e.target.checked);
+            });
+            document.getElementById("sett-typing-sim").addEventListener("change", (e) => {
+                state.settings.typingSim = e.target.checked;
+                localStorage.setItem("sett_typing_sim", e.target.checked);
+            });
+            document.getElementById("sett-smart-escalation").addEventListener("change", (e) => {
+                state.settings.smartEscalation = e.target.checked;
+                localStorage.setItem("sett_smart_escalation", e.target.checked);
+            });
+            document.getElementById("sett-email-sync").addEventListener("change", (e) => {
+                state.settings.emailSync = e.target.checked;
+                localStorage.setItem("sett_email_sync", e.target.checked);
+            });
+            document.getElementById("sett-sound-alerts").addEventListener("change", (e) => {
+                state.settings.soundAlerts = e.target.checked;
+                localStorage.setItem("sett_sound_alerts", e.target.checked);
+            });
+            document.getElementById("operator-signature").addEventListener("input", (e) => {
+                state.settings.signature = e.target.value;
+                localStorage.setItem("sett_signature", e.target.value);
+            });
+
+            // Close Ticket Details Modal hooks
+            const ticketDetailModal = document.getElementById("ticket-detail-modal");
+            document.getElementById("close-ticket-detail-modal").addEventListener("click", () => {
+                ticketDetailModal.classList.remove("active");
+            });
+            document.getElementById("send-ticket-message-btn").addEventListener("click", submitTicketDetailMessage);
+            document.getElementById("ticket-message-input").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") submitTicketDetailMessage();
+            });
+            document.getElementById("update-ticket-status-btn").addEventListener("click", updateTicketStatusFromDetail);
+
+            // KB detail modal close
+            const kbModal = document.getElementById("kb-detail-modal");
+            document.getElementById("close-kb-detail-modal").addEventListener("click", () => {
+                kbModal.classList.remove("active");
+            });
+            document.getElementById("close-kb-btn").addEventListener("click", () => {
+                kbModal.classList.remove("active");
+            });
+        });
+
+        // --- Theme Icon Updater ---
+        function updateThemeIcon() {
+            const icon = document.getElementById("theme-icon");
+            if (state.theme === "dark") {
+                icon.className = "fa-solid fa-sun";
+            } else {
+                icon.className = "fa-solid fa-moon";
+            }
+        }
+
+        // --- Multilingual Translator ---
+        function applyTranslations() {
+            const lang = state.currentLanguage;
+            const dictionary = translations[lang] || translations.en;
+
+            // Translate UI nodes containing data-i18n attributes
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+                const key = element.getAttribute("data-i18n");
+                if (dictionary[key]) {
+                    if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+                        element.placeholder = dictionary[key];
+                    } else {
+                        element.textContent = dictionary[key];
+                    }
+                }
+            });
+
+            // Update dynamic placeholders/headers
+            document.getElementById("chat-input-field").placeholder = dictionary.chat_placeholder;
+            
+            // Dynamic page title matching active nav item
+            const activeNavItem = document.querySelector(".nav-item.active");
+            if (activeNavItem) {
+                const viewName = activeNavItem.getAttribute("data-target");
+                updatePageTitleHeader(viewName);
+            }
+        }
+
+        // --- Sound Effects Manager ---
+        function triggerSound(type) {
+            if (!state.settings.soundAlerts) return;
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = context.createOscillator();
+                const gain = context.createGain();
+                osc.connect(gain);
+                gain.connect(context.destination);
+
+                if (type === "click") {
+                    osc.frequency.setValueAtTime(600, context.currentTime);
+                    gain.gain.setValueAtTime(0.05, context.currentTime);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.05);
+                } else if (type === "message") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(523.25, context.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, context.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.08, context.currentTime);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.25);
+                } else if (type === "success") {
+                    osc.frequency.setValueAtTime(587.33, context.currentTime); // D5
+                    osc.frequency.setValueAtTime(880, context.currentTime + 0.1); // A5
+                    gain.gain.setValueAtTime(0.08, context.currentTime);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.35);
+                } else if (type === "info") {
+                    osc.frequency.setValueAtTime(440, context.currentTime); // A4
+                    gain.gain.setValueAtTime(0.04, context.currentTime);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.1);
+                }
+            } catch (e) {
+                console.log("Audio simulation blocked or unsupported", e);
+            }
+        }
+
+        // --- Dynamic View Switcher ---
+        function switchView(viewName) {
+            // Deactivate all nav items & panels
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+            document.querySelectorAll(".view-panel").forEach(panel => panel.classList.remove("active"));
+
+            // Activate selected
+            const selectedItem = document.querySelector(`[data-target="${viewName}"]`);
+            const selectedPanel = document.getElementById(`view-${viewName}`);
+            
+            if (selectedItem && selectedPanel) {
+                selectedItem.classList.add("active");
+                selectedPanel.classList.add("active");
+                state.currentView = viewName;
+                updatePageTitleHeader(viewName);
+                triggerSound("click");
+
+                // Refresh stats/tables if returning to dashboard or tickets
+                if (viewName === "dashboard") {
+                    renderDashboardStats();
+                    renderWeeklyBarChart();
+                } else if (viewName === "tickets") {
+                    renderTicketTable();
+                }
+            }
+        }
+
+        // --- Page Title Update ---
+        function updatePageTitleHeader(viewName) {
+            const titleHeader = document.getElementById("page-header-title");
+            const dictionary = translations[state.currentLanguage] || translations.en;
+            
+            switch (viewName) {
+                case "dashboard":
+                    titleHeader.textContent = dictionary.dashboard_title;
+                    break;
+                case "chat":
+                    titleHeader.textContent = dictionary.nav_chat;
+                    break;
+                case "tickets":
+                    titleHeader.textContent = dictionary.nav_tickets;
+                    break;
+                case "kb":
+                    titleHeader.textContent = dictionary.nav_kb;
+                    break;
+                case "settings":
+                    titleHeader.textContent = dictionary.nav_settings;
+                    break;
+            }
+        }
+
+        // --- Render Dashboard Analytics ---
+        function renderDashboardStats() {
+            const activeCount = state.tickets.filter(t => t.status !== "resolved").length;
+            const chatsToday = state.chatHistory.length + 147; // Simulated + active session chats
+            const resolvedCount = state.tickets.filter(t => t.status === "resolved").length;
+            const totalCount = state.tickets.length;
+            
+            // AI Resolution calculation
+            const aiResolution = totalCount > 0 ? ((resolvedCount / totalCount) * 100).toFixed(1) + "%" : "85.0%";
+
+            document.getElementById("stat-active-count").textContent = activeCount;
+            document.getElementById("stat-chats-count").textContent = chatsToday;
+            document.getElementById("stat-resolution-rate").textContent = aiResolution;
+        }
+
+        // --- Render Weekly Ticket Bar Chart ---
+        function renderWeeklyBarChart() {
+            const container = document.getElementById("bar-chart-container");
+            container.innerHTML = ""; // Clear existing
+
+            // Simple weekly statistics data
+            const days = [
+                { label: "Mon", value: 34 },
+                { label: "Tue", value: 48 },
+                { label: "Wed", value: 65 },
+                { label: "Thu", value: 52 },
+                { label: "Fri", value: 78 },
+                { label: "Sat", value: 20 },
+                { label: "Sun", value: 15 }
+            ];
+
+            const maxVal = Math.max(...days.map(d => d.value));
+
+            days.forEach(day => {
+                const heightPct = (day.value / maxVal) * 100;
+                
+                const wrapper = document.createElement("div");
+                wrapper.className = "bar-wrapper";
+                
+                const bar = document.createElement("div");
+                bar.className = "bar";
+                bar.style.height = `${heightPct}%`;
+                bar.setAttribute("data-value", `${day.value} tickets`);
+                
+                const label = document.createElement("span");
+                label.className = "bar-label";
+                label.textContent = day.label;
+                
+                wrapper.appendChild(bar);
+                wrapper.appendChild(label);
+                container.appendChild(wrapper);
+            });
+        }
+
+        // --- Render Operation Logs ---
+        function renderActivityLogs() {
+            const container = document.getElementById("dashboard-activity-container");
+            container.innerHTML = "";
+
+            state.activities.slice(-3).reverse().forEach(log => {
+                const item = document.createElement("div");
+                item.style.display = "flex";
+                item.style.alignItems = "center";
+                item.style.justifyContent = "space-between";
+                item.style.padding = "10px 16px";
+                item.style.background = "var(--bg-input)";
+                item.style.border = "1px solid var(--border-color)";
+                item.style.borderRadius = "var(--border-radius-sm)";
+                item.style.fontSize = "0.85rem";
+
+                let icon = "fa-bell";
+                if (log.type === "ticket") icon = "fa-ticket";
+                if (log.type === "status") icon = "fa-arrows-rotate";
+                if (log.type === "system") icon = "fa-server";
+
+                item.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid ${icon}" style="color: var(--orange-medium);"></i>
+                        <span>${log.text}</span>
+                    </div>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">${log.time}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // --- Add Activity Log helper ---
+        function addActivityLog(text, type) {
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.activities.push({ text, type, time: now });
+            localStorage.setItem("aura_activities", JSON.stringify(state.activities));
+            renderActivityLogs();
+        }
+
+        // --- Render AI Chat History ---
+        function renderChatHistory() {
+            const container = document.getElementById("chat-history-container");
+            container.innerHTML = "";
+
+            state.chatHistory.forEach(msg => {
+                appendMessageNode(msg.sender, msg.text, msg.time);
+            });
+
+            // Populate quick response suggestions based on last theme
+            populateQuickChips();
+            
+            // Auto-scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- Append Message Node Helper ---
+        function appendMessageNode(sender, text, time) {
+            const container = document.getElementById("chat-history-container");
+            
+            const wrapper = document.createElement("div");
+            wrapper.className = `message-wrapper ${sender}`;
+            
+            wrapper.innerHTML = `
+                <div class="message-bubble">
+                    ${text}
+                </div>
+                <span class="message-meta">${time}</span>
+            `;
+            
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- Populate Chat Quick suggestions ---
+        function populateQuickChips() {
+            const container = document.getElementById("quick-replies-container");
+            container.innerHTML = "";
+            
+            const chips = {
+                en: ["Track my order", "How to refund?", "Reset password", "Contact an agent"],
+                es: ["Rastrear mi pedido", "¿Cómo reembolso?", "Cambiar contraseña", "Hablar con agente"],
+                fr: ["Suivre mon colis", "Demander remboursement", "Changer mot de passe", "Contacter agent"],
+                de: ["Bestellung verfolgen", "Wie Rückerstattung?", "Passwort zurücksetzen", "Agent kontaktieren"],
+                ja: ["注文の追跡", "返金方法は？", "パスワード再設定", "担当者と通話"]
+            };
+
+            const currentChips = chips[state.currentLanguage] || chips.en;
+
+            currentChips.forEach(chip => {
+                const button = document.createElement("button");
+                button.className = "quick-chip";
+                button.textContent = chip;
+                button.addEventListener("click", () => {
+                    document.getElementById("chat-input-field").value = chip;
+                    submitChatMessage();
+                    triggerSound("click");
+                });
+                container.appendChild(button);
+            });
+        }
+
+        // --- Submit User Chat Message ---
+        function submitChatMessage() {
+            const input = document.getElementById("chat-input-field");
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            // Append user message
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            appendMessageNode("user", userText, now);
+            
+            // Save to state
+            state.chatHistory.push({ sender: "user", text: userText, time: now });
+            localStorage.setItem("aura_chat", JSON.stringify(state.chatHistory));
+            
+            // Clear input
+            input.value = "";
+            
+            triggerSound("message");
+            
+            // Show bot typing simulation
+            showBotTypingIndicator(userText);
+        }
+
+        // --- Show Bot Typing Indicator ---
+        function showBotTypingIndicator(userText) {
+            const container = document.getElementById("chat-history-container");
+            
+            const typingWrapper = document.createElement("div");
+            typingWrapper.className = "message-wrapper bot";
+            typingWrapper.id = "bot-typing-indicator";
+            typingWrapper.innerHTML = `
+                <div class="message-bubble typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            container.appendChild(typingWrapper);
+            container.scrollTop = container.scrollHeight;
+
+            // Resolve response delay
+            const delay = state.settings.typingSim ? 1500 : 300;
+            setTimeout(() => {
+                // Remove typing indicator
+                const node = document.getElementById("bot-typing-indicator");
+                if (node) node.remove();
+
+                // Get AI response
+                const botText = generateAIResponse(userText);
+                const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Append response
+                appendMessageNode("bot", botText, timeNow);
+                
+                // Save to state
+                state.chatHistory.push({ sender: "bot", text: botText, time: timeNow });
+                localStorage.setItem("aura_chat", JSON.stringify(state.chatHistory));
+                
+                triggerSound("message");
+            }, delay);
+        }
+
+        // --- AI Response Algorithm ---
+        function generateAIResponse(text) {
+            const textLower = text.toLowerCase();
+            const lang = state.currentLanguage;
+            const replies = botReplies[lang] || botReplies.en;
+
+            // Greeting logic
+            if (textLower.match(/(hello|hi|hey|ola|bonjour|hallo|gut|こんにちは|どうも)/)) {
+                return replies.greetings[Math.floor(Math.random() * replies.greetings.length)];
+            }
+
+            // Billing / Refunds logic
+            if (textLower.match(/(refund|charge|billing|invoice|double|pay|card|reembolso|pago|factura|remboursement|facturation|rückerstattung|rechnung|返金|請求)/)) {
+                return replies.billing[Math.floor(Math.random() * replies.billing.length)];
+            }
+
+            // Shipping & Delivery logic
+            if (textLower.match(/(ship|deliver|track|package|order|delivery|envío|pedido|rastrear|colis|livraison|expédition|versand|bestellung|追跡|発送|注文)/)) {
+                return replies.shipping[Math.floor(Math.random() * replies.shipping.length)];
+            }
+
+            // Account & passwords / technical logic
+            if (textLower.match(/(password|reset|login|tech|account|setup|api|webhook|contraseña|iniciar|cuenta|mot de passe|réinitialiser|compte|passwort|zurücksetzen|konto|パスワード|ログイン|アカウント)/)) {
+                return replies.tech[Math.floor(Math.random() * replies.tech.length)];
+            }
+
+            // Agent escalation request
+            if (textLower.match(/(agent|human|person|escalat|manager|support|supervisor|humano|opérateur|mensch|オペレーター|担当者)/)) {
+                // Create draft ticket escalation
+                const newTicketId = "TKT-" + Math.floor(1000 + Math.random() * 9000);
+                const newTicket = {
+                    id: newTicketId,
+                    subject: `Escalated Chat Inquiry (${newTicketId})`,
+                    category: "Refunds & Billing",
+                    priority: "Medium",
+                    status: "open",
+                    created: new Date().toISOString().slice(0, 16).replace("T", " "),
+                    messages: [
+                        { sender: "user", text: `I requested transfer to operator. Conversation reference: "${text}"`, time: "Just Now" }
+                    ]
+                };
+
+                state.tickets.push(newTicket);
+                localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+                addActivityLog(`Escalation triggered. Ticket ${newTicketId} logged.`, "ticket");
+                
+                return replies.ticket_escalation;
+            }
+
+            // Fallback response
+            return replies.fallback;
+        }
+
+        // --- Simulate Voice Keyboard Animation ---
+        function simulateVoiceInput() {
+            const btn = document.getElementById("voice-input-btn");
+            const input = document.getElementById("chat-input-field");
+            const dict = translations[state.currentLanguage] || translations.en;
+
+            if (btn.classList.contains("active")) return; // Prevent double clicks
+            
+            btn.classList.add("active");
+            input.value = "";
+            input.placeholder = dict.voice_start;
+            triggerSound("info");
+
+            const sampleQueries = {
+                en: "Where is my package delivery tracker?",
+                es: "¿Dónde está el rastreador de mi envío?",
+                fr: "Où se trouve le suivi de ma commande?",
+                de: "Wo ist die Sendungsverfolgung meiner Bestellung?",
+                ja: "商品の配送状況はどこで確認できますか？"
+            };
+
+            const targetQuery = sampleQueries[state.currentLanguage] || sampleQueries.en;
+            let index = 0;
+
+            // Typing speed loop simulation
+            function type() {
+                if (index < targetQuery.length) {
+                    input.value += targetQuery.charAt(index);
+                    index++;
+                    setTimeout(type, 60);
+                } else {
+                    setTimeout(() => {
+                        btn.classList.remove("active");
+                        input.placeholder = dict.chat_placeholder;
+                        submitChatMessage();
+                        triggerSound("success");
+                    }, 500);
+                }
+            }
+
+            setTimeout(type, 1000);
+        }
+
+        // --- Render Ticket Manager List ---
+        function renderTicketTable(filteredTickets = null) {
+            const tbody = document.getElementById("ticket-table-body");
+            tbody.innerHTML = "";
+
+            const list = filteredTickets || state.tickets;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No tickets matching criteria</td></tr>`;
+                return;
+            }
+
+            list.forEach(tkt => {
+                const tr = document.createElement("tr");
+                tr.addEventListener("click", () => openTicketDetailModal(tkt.id));
+                
+                const dictionary = translations[state.currentLanguage] || translations.en;
+                let badgeText = dictionary.filter_open;
+                if (tkt.status === "in-progress") badgeText = dictionary.filter_progress;
+                if (tkt.status === "resolved") badgeText = dictionary.filter_resolved;
+
+                tr.innerHTML = `
+                    <td class="ticket-id">${tkt.id}</td>
+                    <td class="ticket-subject">${tkt.subject}</td>
+                    <td>${tkt.category}</td>
+                    <td>${tkt.priority}</td>
+                    <td><span class="status-badge ${tkt.status}">${badgeText}</span></td>
+                    <td>${tkt.created}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- Filter Tickets by Search Input & Status Select ---
+        function filterTickets() {
+            const query = document.getElementById("ticket-search-input").value.toLowerCase();
+            const statusFilter = document.getElementById("ticket-status-filter").value;
+
+            const filtered = state.tickets.filter(t => {
+                const matchesQuery = t.id.toLowerCase().includes(query) || 
+                                     t.subject.toLowerCase().includes(query) ||
+                                     t.category.toLowerCase().includes(query);
+                const matchesStatus = statusFilter === "all" || t.status === statusFilter;
+                return matchesQuery && matchesStatus;
+            });
+
+            renderTicketTable(filtered);
+        }
+
+        // --- Submit New Ticket Form ---
+        function submitNewTicket(e) {
+            e.preventDefault();
+            
+            const subject = document.getElementById("ticket-subject").value.trim();
+            const category = document.getElementById("ticket-category").value;
+            const priority = document.getElementById("ticket-priority").value;
+            const description = document.getElementById("ticket-description").value.trim();
+
+            if (!subject || !description) return;
+
+            const id = "TKT-" + Math.floor(1000 + Math.random() * 9000);
+            const dateStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+
+            const newTicket = {
+                id,
+                subject,
+                category,
+                priority,
+                status: "open",
+                created: dateStr,
+                messages: [
+                    { sender: "user", text: description, time: "Just Now" }
+                ]
+            };
+
+            state.tickets.push(newTicket);
+            localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+            
+            // Clear forms
+            document.getElementById("create-ticket-form").reset();
+            document.getElementById("create-ticket-modal").classList.remove("active");
+            
+            // Update displays
+            renderTicketTable();
+            renderDashboardStats();
+            addActivityLog(`Created ticket ${id}: "${subject}"`, "ticket");
+            triggerSound("success");
+        }
+
+        // --- Open Ticket Details Modal Dialog ---
+        let currentOpenTicketId = null;
+        function openTicketDetailModal(id) {
+            const tkt = state.tickets.find(t => t.id === id);
+            if (!tkt) return;
+
+            currentOpenTicketId = id;
+            
+            document.getElementById("ticket-detail-title").textContent = tkt.subject;
+            document.getElementById("ticket-detail-status").textContent = tkt.status.toUpperCase();
+            document.getElementById("ticket-detail-category").textContent = tkt.category;
+            document.getElementById("ticket-detail-priority").textContent = tkt.priority;
+            document.getElementById("ticket-detail-created").textContent = tkt.created;
+            document.getElementById("ticket-detail-id").textContent = tkt.id;
+            document.getElementById("ticket-detail-status-select").value = tkt.status;
+
+            renderTicketDetailChatHistory(tkt);
+            
+            document.getElementById("ticket-detail-modal").classList.add("active");
+            triggerSound("click");
+        }
+
+        // --- Render Chat feed inside Ticket Details modal ---
+        function renderTicketDetailChatHistory(ticket) {
+            const container = document.getElementById("ticket-chat-history");
+            container.innerHTML = "";
+
+            ticket.messages.forEach(msg => {
+                const item = document.createElement("div");
+                item.style.padding = "10px 14px";
+                item.style.borderRadius = "var(--border-radius-sm)";
+                item.style.fontSize = "0.85rem";
+                item.style.maxWidth = "80%";
+                item.style.lineHeight = "1.4";
+                
+                if (msg.sender === "user") {
+                    item.style.alignSelf = "flex-end";
+                    item.style.background = "var(--blue-gradient)";
+                    item.style.color = "white";
+                } else {
+                    item.style.alignSelf = "flex-start";
+                    item.style.background = "var(--bg-hover)";
+                    item.style.border = "1px solid var(--border-color)";
+                    item.style.color = "var(--text-main)";
+                }
+
+                item.innerHTML = `
+                    <div>${msg.text}</div>
+                    <div style="font-size: 0.65rem; opacity: 0.7; margin-top: 4px; text-align: ${msg.sender === 'user' ? 'right' : 'left'}">${msg.time}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- Submit Response Message inside Ticket details ---
+        function submitTicketDetailMessage() {
+            const input = document.getElementById("ticket-message-input");
+            const text = input.value.trim();
+            if (!text || !currentOpenTicketId) return;
+
+            const tkt = state.tickets.find(t => t.id === currentOpenTicketId);
+            if (!tkt) return;
+
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            tkt.messages.push({ sender: "user", text, time: now });
+            localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+            
+            renderTicketDetailChatHistory(tkt);
+            input.value = "";
+            triggerSound("message");
+
+            // Simulate human agent reply simulation
+            simulateAgentReply(tkt);
+        }
+
+        // --- Simulate human operator agent response inside active ticket ---
+        function simulateAgentReply(ticket) {
+            const signature = state.settings.signature;
+            const delay = state.settings.typingSim ? 2000 : 500;
+
+            setTimeout(() => {
+                const replies = [
+                    `I have received your response. Let me consult this with our warehouse manager. ${signature}`,
+                    `Thank you for confirming. I have updated your ticket notes. Is there anything else I can add? ${signature}`,
+                    `I am working on this request now. I expect to have an update shortly. ${signature}`
+                ];
+
+                const text = replies[Math.floor(Math.random() * replies.length)];
+                const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                ticket.messages.push({ sender: "agent", text, time: timeNow });
+                localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+
+                // Re-render if modal still open
+                if (currentOpenTicketId === ticket.id) {
+                    renderTicketDetailChatHistory(ticket);
+                }
+                
+                triggerSound("message");
+            }, delay);
+        }
+
+        // --- Update Ticket Status from inside detail view ---
+        function updateTicketStatusFromDetail() {
+            if (!currentOpenTicketId) return;
+            const tkt = state.tickets.find(t => t.id === currentOpenTicketId);
+            if (!tkt) return;
+
+            const newStatus = document.getElementById("ticket-detail-status-select").value;
+            const oldStatus = tkt.status;
+            tkt.status = newStatus;
+            
+            localStorage.setItem("aura_tickets", JSON.stringify(state.tickets));
+            
+            document.getElementById("ticket-detail-status").textContent = newStatus.toUpperCase();
+            
+            renderTicketTable();
+            renderDashboardStats();
+            addActivityLog(`Status of ticket ${tkt.id} updated from ${oldStatus} to ${newStatus}`, "status");
+            triggerSound("success");
+        }
+
+        // --- Render Knowledge Base Grid ---
+        function renderKbArticles(articlesToRender = null) {
+            const grid = document.getElementById("kb-articles-grid");
+            grid.innerHTML = "";
+
+            const list = articlesToRender || kbArticles[state.currentLanguage] || kbArticles.en;
+
+            list.forEach(art => {
+                const card = document.createElement("div");
+                card.className = "kb-card glass-panel";
+                card.addEventListener("click", () => openKbArticleModal(art.id));
+
+                let iconClass = "fa-circle-question";
+                if (art.category.includes("Billing")) iconClass = "fa-file-invoice-dollar";
+                if (art.category.includes("Shipping")) iconClass = "fa-truck-fast";
+                if (art.category.includes("Account")) iconClass = "fa-key";
+
+                card.innerHTML = `
+                    <div class="kb-icon">
+                        <i class="fa-solid ${iconClass}"></i>
+                    </div>
+                    <h3 class="kb-title">${art.title}</h3>
+                    <p class="kb-desc">${art.body.slice(0, 100)}...</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Filter Knowledge Base articles by search text ---
+        function filterKbArticles() {
+            const query = document.getElementById("kb-search-input").value.toLowerCase();
+            const currentList = kbArticles[state.currentLanguage] || kbArticles.en;
+
+            const filtered = currentList.filter(art => {
+                return art.title.toLowerCase().includes(query) || 
+                       art.body.toLowerCase().includes(query) || 
+                       art.category.toLowerCase().includes(query);
+            });
+
+            renderKbArticles(filtered);
+        }
+
+        // --- Open KB Article details Modal Dialog ---
+        function openKbArticleModal(id) {
+            const list = kbArticles[state.currentLanguage] || kbArticles.en;
+            const art = list.find(a => a.id === id);
+            if (!art) return;
+
+            document.getElementById("kb-detail-title").textContent = art.title;
+            document.getElementById("kb-detail-category").textContent = art.category;
+            document.getElementById("kb-detail-views").textContent = `${art.views + 1} views`;
+            document.getElementById("kb-detail-body").textContent = art.body;
+
+            document.getElementById("kb-detail-modal").classList.add("active");
+            triggerSound("click");
+        }
+    </script>
+</body>
+</html>
